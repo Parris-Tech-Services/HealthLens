@@ -1,3 +1,4 @@
+import { createPrivateStatusHandler } from '../apiLib/private-status.js'
 import supabaseAdmin from '../apiLib/supabaseServer.js'
 
 function startOfWindow(days) {
@@ -68,16 +69,4 @@ export async function createStravaStatus({ supabaseClient = supabaseAdmin, env =
   }
 }
 
-export default async function handler(req, res) {
-  if (req.method !== 'GET') {
-    res.status(405).json({ error: 'Method not allowed' })
-    return
-  }
-
-  try {
-    const status = await createStravaStatus({ days: req.query?.days || 90 })
-    res.status(200).json(status)
-  } catch (err) {
-    res.status(500).json({ connected: false, error: err.message })
-  }
-}
+export default createPrivateStatusHandler({ load: createStravaStatus })
